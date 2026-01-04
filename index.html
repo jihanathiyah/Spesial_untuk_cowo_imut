@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Untuk Rajwa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9c5d1;
+      color: #5a3a44;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.8s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card {
+      background: #fde2e8;
+      border-radius: 28px;
+      padding: 42px 38px;
+      max-width: 720px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      animation: fadeUp 1s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* KOTAK BUKA */
+    .grid,
+    .flirty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 70px);
+      gap: 14px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .box,
+    .flirty-box {
+      width: 70px;
+      height: 70px;
+      background: #f4a7bb;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .box.open,
+    .flirty-box.open {
+      background: #ffd6e0;
+      animation: pop 0.4s ease;
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0.85);
+      }
+
+      60% {
+        transform: scale(1.15);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* CONTAINER FOTO TENGAH */
+    #imgContainer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 60vh;
+    }
+
+    #imgBox {
+      max-width: 80%;
+      max-height: 80vh;
+      object-fit: contain;
+      display: none;
+      border-radius: 10px;
+      border: 3px solid #5a3a44;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      transition: opacity 0.5s ease;
+    }
+
+    /* FLYING DUCK */
+    .game-area {
+      position: relative;
+      width: 300px;
+      height: 200px;
+      background: #ffd6e0;
+      border-radius: 24px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .duck {
+      position: absolute;
+      left: 30px;
+      top: 90px;
+      font-size: 30px;
+    }
+
+    .obj {
+      position: absolute;
+      right: -40px;
+    }
+
+    .obj.heart {
+      font-size: 24px;
+    }
+
+    .obj.cloud {
+      font-size: 36px;
+    }
+
+    .score {
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    .game-over {
+      display: none;
+      margin-top: 14px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 14px 34px;
+      border: none;
+      border-radius: 40px;
+      background: #cfe8ff;
+      color: #3a4a5a;
+      cursor: pointer;
+    }
+
+    .signature {
+      margin-top: 30px;
+      text-align: right;
+      font-style: italic;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SLIDE 1 – Pembuka -->
+  <div class="slide active">
+    <div class="card">
+      <h1>Hai manusia imut😎</h1>
+      <p>Aku buat ini pelan-pelan, sambil mikir: kira-kira kamu bakal suka ngga ya?</p>
+      <p><i>Dibuka sampe akhir ya, soalnya dibuatnya pake cinta😜</i></p>
+      <button onclick="next()">Mulai</button>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 – Narasi tambahan -->
+  <div class="slide">
+    <div class="card">
+      <p>Sorry for yapping too much, aku kadang kelewat excited pas chattingan sama kamu.</p>
+      <p>Ini aku buat biar kamu tau kalau kamu spesial buat aku😜</p>
+      <button onclick="next()">Lanjut</button>
+    </div>
+  </div>
+
+  <!-- GAME 2 – BUKA 6 KOTAK -->
+  <div class="slide">
+    <div class="card">
+      <p>Buka satu-satu ya, ngga usah buru-buru.</p>
+      <div class="grid" id="grid"></div>
+      <p id="count">0 / 6</p>
+      <p id="afterGrid" style="display:none;font-style:italic;">Selain imut, hari ini udah ngapain aja?😳</p>
+      <button onclick="next()">Lanjut</button>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 – KATA-KATA GENIT 6 KOTAK -->
+  <div class="slide">
+    <div class="card">
+      <p>Sentuh kotak ini satu per satu untuk lihat kata-kata yang udah aku siapkan, spesial untuk kamu😉</p>
+      <div class="flirty-grid" id="flirtyGrid"></div>
+      <div id="flirtyText" style="margin-top:15px;"></div>
+      <div id="flirtyContainer"
+        style="display:flex; justify-content:center; align-items:center; height:200px; margin-top:10px;">
+        <img id="imgBox" src="" style="max-width:200px; max-height:180px; border-radius:12px; display:none;">
+      </div>
+      <button onclick="next()">Lanjut</button>
+    </div>
+  </div>
+
+  <!-- GAME 6 – FLYING DUCK -->
+  <div class="slide">
+    <div class="card">
+      <p>Bantu 🐥 ambil hati ya.</p>
+      <p>Jangan sampe terkena awan☁️</p>
+      <p><i>Kalau hatinya ada yang ngga bisa keambil, artinya hatinya palsu😬</i></p>
+      <div class="game-area" id="game" onclick="jump()">
+        <div class="duck" id="duck">🐥</div>
+      </div>
+      <div class="score" id="scoreText">Score: 0</div>
+      <div class="game-over" id="gameOver">
+        <p>Game over.</p>
+        <p id="finalScore"></p>
+        <button onclick="restart()">Coba lagi</button>
+      </div>
+      <button onclick="next()">Selesai</button>
+    </div>
+  </div>
+
+  <!-- FINAL SLIDE -->
+  <div class="slide">
+    <div class="card">
+      <h1>Last but not least,</h1>
+      <p>Semua ini aku buat karena menurutku, kamu layak disayang dengan cara yang lembut. Aku pengen kamu selalu
+        ngerasa spesial setiap harinya. Orang sehebat dan seimut kamu ngga boleh cuma dilewatin
+        begitu aja🙂 Walaupun ini cuma hal kecil, aku harap semuanya bisa bikin kamu tersenyum, ngerasa dihargai, dan
+        ngerasa ada yang peduli sama kamu sepenuhnya. Semoga setiap detik yang kamu habiskan untuk melihat ini, bisa
+        ngingetin kamu kalau kamu itu istimewa, dan sedang dicintai dengan cara yang lembut dan hangat. Aku cuma pengen,
+        lewat semua ini, kamu ngerasa nyaman, istimewa, dan sedikit lebih bahagia dari hari-harimu biasanya, karena
+        percaya deh, senyum kamu itu penting banget buat aku😬</p>
+      <div class="signature">— Jia🤍</div>
+    </div>
+  </div>
+
+  <script>
+    // NAVIGASI SLIDE
+    let index = 0;
+    const slides = document.querySelectorAll('.slide');
+    function next() {
+      slides[index].classList.remove('active');
+      index++;
+      if (index < slides.length) slides[index].classList.add('active');
+    }
+
+    // GAME 2 – BUKA 6 KOTAK
+    let opened = 0;
+    const gridEl = document.getElementById("grid");
+    for (let i = 0; i < 6; i++) {
+      const box = document.createElement("div");
+      box.className = "box";
+      box.textContent = "❔";
+      box.onclick = () => {
+        if (box.classList.contains("open")) return;
+        box.classList.add("open");
+        box.textContent = "❤️";
+        box.style.pointerEvents = "none";
+        opened++;
+        document.getElementById("count").innerText = opened + " / 6";
+        if (opened === 6) document.getElementById("afterGrid").style.display = "block";
+      };
+      gridEl.appendChild(box);
+    }
+
+    // SLIDE 3 – KATA-KATA GENIT 6 KOTAK
+    const flirtyData = [
+      { img: "image/gambar1.jpg" },
+      { img: "image/gambar2.jpg" },
+      { img: "image/gambar3.jpg" },
+      { img: "image/gambar4.jpeg" },
+      { img: "image/gambar5.jpeg" },
+      { img: "image/gambar6.jpeg" }
+    ];
+
+    const flirtyGrid = document.getElementById("flirtyGrid");
+    const flirtyImg = document.getElementById("imgBox");
+
+    for (let i = 0; i < 6; i++) {
+      const box = document.createElement("div");
+      box.className = "flirty-box";
+      box.textContent = "❔";
+      box.onclick = () => {
+        if (box.classList.contains("open")) return;
+        box.classList.add("open");
+        box.textContent = "💌";
+        flirtyImg.src = flirtyData[i].img;
+        flirtyImg.style.display = "block";
+      };
+      flirtyGrid.appendChild(box);
+    }
+
+    // GAME 6 – FLYING DUCK
+    const gameArea = document.getElementById("game");
+    const duck = document.getElementById("duck");
+    const scoreText = document.getElementById("scoreText");
+    const gameOverBox = document.getElementById("gameOver");
+    const finalScore = document.getElementById("finalScore");
+
+    let duckY = 90, velocity = 0, gravity = 0.5, score = 0, running = true, spawnInterval;
+
+    function jump() { if (!running) return; velocity = -7; }
+
+    function updateDuck() {
+      if (!running) return;
+      velocity += gravity;
+      duckY += velocity;
+      duckY = Math.max(0, Math.min(170, duckY));
+      duck.style.top = duckY + "px";
+    }
+
+    function spawnObject() {
+      if (!running) return;
+      const obj = document.createElement("div");
+      const isHeart = Math.random() < 0.6;
+      if (isHeart) { obj.className = "obj heart"; obj.textContent = "❤️"; }
+      else { obj.className = "obj cloud"; obj.textContent = "☁️"; }
+      obj.style.top = Math.random() * 150 + "px";
+      gameArea.appendChild(obj);
+      let x = 300;
+      const move = setInterval(() => {
+        if (!running) { clearInterval(move); obj.remove(); return; }
+        x -= 3;
+        obj.style.right = (300 - x) + "px";
+        updateDuck();
+        const objY = parseInt(obj.style.top);
+        if (x < 60 && x > 20 && Math.abs(duckY - objY) < 25) {
+          if (isHeart) { score++; scoreText.innerText = "Score: " + score; obj.remove(); clearInterval(move); }
+          else { endGame(); obj.remove(); clearInterval(move); }
+        }
+        if (x <= 0) { obj.remove(); clearInterval(move); }
+      }, 20);
+    }
+
+    function endGame() {
+      running = false;
+      clearInterval(spawnInterval);
+      gameOverBox.style.display = "block";
+      finalScore.innerText = "Total hati yang kamu dapet: " + score;
+    }
+
+    function restart() {
+      score = 0; duckY = 90; velocity = 0; running = true;
+      scoreText.innerText = "Score: 0";
+      gameOverBox.style.display = "none";
+      document.querySelectorAll(".obj").forEach(o => o.remove());
+      spawnInterval = setInterval(spawnObject, 1400);
+    }
+
+    spawnInterval = setInterval(spawnObject, 1400);
+  </script>
+
+</body>
+
+</html>
